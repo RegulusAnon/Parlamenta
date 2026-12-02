@@ -22,24 +22,6 @@
 
 **Não precisa instalar Node, Python, npm, bibliotecas, servidor ou banco de dados.** A aplicação não busca dados na internet. Há cinco interfaces completas: Português, English, Русский, Français, Español.
 
-## Publicar gratuitamente no GitHub Pages
-
-1. Crie um repositório no GitHub, por exemplo `parlamenta-fictional-wikibox`, e coloque **todos os arquivos e pastas do projeto na raiz**, preservando `index.html` e `assets/`.
-2. Se estiver usando Git na máquina:
-   ```bash
-   git clone https://github.com/SEU_USUARIO/parlamenta-fictional-wikibox.git
-   cd parlamenta-fictional-wikibox
-   # Copie os arquivos deste projeto para cá, caso o repositório esteja vazio
-   git add .
-   git commit -m "Add fictional parliamentary wikibox editor"
-   git push -u origin main
-   ```
-   Alternativamente, no repositório vazio use **Add file → Upload files**, selecione o **conteúdo descompactado** do ZIP e confirme o commit. Não envie o ZIP sem descompactar.
-3. No GitHub, abra **Settings → Pages**.
-4. Em **Build and deployment → Source**, escolha **Deploy from a branch**.
-5. Escolha a branch **main**, pasta **/(root)** e clique em **Save**.
-6. Acesse `https://SEU_USUARIO.github.io/parlamenta-fictional-wikibox/` após a publicação aparecer na página de configuração.
-
 Não há necessidade de Actions, tokens, API ou configuração de backend. O arquivo `.nojekyll` já está incluído.
 
 ## Funcionalidades
