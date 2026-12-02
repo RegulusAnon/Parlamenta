@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="Editor offline de composições parlamentares fictícias, com exportação e cinco idiomas.">
+  <title>Parlamenta — Fictional Legislature Box Studio</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/style.css">
+  <script src="assets/i18n.js" defer></script>
+  <script src="assets/core.js" defer></script>
+  <script src="assets/export.js" defer></script>
+  <script src="assets/app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">▤</div>
+      <div>
+        <div class="brand-name">Parlamenta</div>
+        <div class="brand-caption" data-i18n="brandCaption">Estúdio de parlamentos fictícios</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <label class="language-label" for="language" data-i18n="language">Idioma</label>
+      <select id="language" aria-label="Language / Idioma / Язык / Langue / Idioma">
+        <option value="pt">Português</option>
+        <option value="en">English</option>
+        <option value="ru">Русский</option>
+        <option value="fr">Français</option>
+        <option value="es">Español</option>
+      </select>
+      <button id="load-json" class="button subtle" type="button" data-i18n="importJson" data-i18n-title="importHint">Importar JSON</button>
+      <button id="save-json" class="button primary" type="button" data-i18n="saveJson" data-i18n-title="saveHint">Salvar JSON</button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <div class="intro">
+      <div>
+        <div class="eyebrow" data-i18n="fictionLabel">SIMULADOR • CONTEÚDO FICTÍCIO</div>
+        <h1 data-i18n="appHeading">Criador de wikiboxes parlamentares</h1>
+        <p data-i18n="appIntro">Monte parlamentos imaginários com partidos, federações e coalizões aninhadas. Tudo funciona no seu navegador.</p>
+      </div>
+      <button type="button" id="reset-demo" class="button subtle" data-i18n="restoreExample" data-i18n-title="restoreHint">Restaurar exemplo</button>
+    </div>
+
+    <div class="layout">
+      <aside class="editor-column" aria-label="Editor" data-i18n-aria="editor">
+        <section class="panel">
+          <div class="section-heading"><h2 data-i18n="general">Configuração geral</h2></div>
+          <div class="field"><label for="legislature-title" data-i18n="legislatureName">Nome da assembleia</label><input id="legislature-title" type="text" maxlength="180" autocomplete="off"></div>
+          <div class="field"><label for="subtitle" data-i18n="subtitle">Subtítulo / legislatura</label><input id="subtitle" type="text" maxlength="220" autocomplete="off"></div>
+          <div class="field"><label for="capacity" data-i18n="capacity">Total oficial de cadeiras (opcional)</label><input id="capacity" type="number" min="0" step="1" max="10000000" placeholder="auto" inputmode="numeric" data-i18n-placeholder="automatic"></div>
+          <div class="settings-divider"></div>
+          <div class="section-heading"><h2 data-i18n="appearance">Aparência da wikibox</h2></div>
+          <div class="appearance-grid">
+            <div class="field"><label for="box-width" data-i18n="boxWidth">Largura da caixa (em)</label><input id="box-width" type="number" min="18" max="60" step="1" value="22"></div>
+            <div class="field"><label for="bar-width" data-i18n="barWidth">Largura da barra individual (px)</label><input id="bar-width" type="number" min="40" max="300" step="5" value="100"></div>
+          </div>
+          <div class="field"><label for="header-hex" data-i18n="headerColor">Cor do cabeçalho</label><div class="color-line"><input type="color" id="header-color" value="#a2a9b1"><input id="header-hex" type="text" maxlength="7" value="#a2a9b1" pattern="#[0-9a-fA-F]{6}" aria-label="HEX"></div></div>
+          <label class="checkbox-row" for="mini-bars"><input id="mini-bars" type="checkbox" checked><span data-i18n="miniBars">Mostrar barras individuais na tabela</span></label>
+          <button type="button" id="restore-theme" class="button subtle small" data-i18n="restoreTheme">Restaurar cores clássicas</button>
+          <p class="field-note" data-i18n="capacityNote">Se informado, o total oficial mostra cadeiras vagas. Um valor menor que a soma gera aviso.</p>
+        </section>
+
+        <section class="panel entity-panel">
+          <div class="section-heading"><h2 data-i18n="entities">Entidades políticas</h2><span id="entity-count" class="counter">0</span></div>
+          <p class="section-note" data-i18n="nestingHint">Crie grupos dentro de grupos. Cadeiras de grupos com filhos são calculadas automaticamente.</p>
+          <div class="button-row">
+            <button type="button" id="add-party" class="button primary small" data-i18n="addParty" data-i18n-title="addPartyHint">+ Partido</button>
+            <button type="button" id="add-group" class="button subtle small" data-i18n="addGroup" data-i18n-title="addGroupHint">+ Grupo</button>
+          </div>
+          <div id="entity-tree" class="tree" aria-live="off"></div>
+        </section>
+      </aside>
+
+      <section class="workspace" aria-label="Preview" data-i18n-aria="preview">
+        <div class="panel preview-panel">
+          <div class="preview-toolbar">
+            <div class="preview-heading"><h2 data-i18n="preview">Pré-visualização</h2><span class="live-dot" aria-hidden="true"></span><span class="live-label" data-i18n="live">Em tempo real</span></div>
+            <div class="toolbar-selects">
+              <div class="tiny-field"><label for="view" data-i18n="displayBy">Exibir</label><select id="view">
+                <option value="hierarchy" data-i18n="viewHierarchy">Hierarquia</option>
+                <option value="parties" data-i18n="viewParties">Partidos</option>
+                <option value="groups" data-i18n="viewGroups">Grupos principais</option>
+                <option value="sides" data-i18n="viewSides">Governo / oposição</option>
+              </select></div>
+              <div class="tiny-field"><label for="diagram" data-i18n="diagram">Diagrama</label><select id="diagram">
+                <option value="bar" data-i18n="diagramBar">Barra proporcional</option>
+                <option value="hemicycle" data-i18n="diagramHemicycle">Semicírculo</option>
+                <option value="both" data-i18n="diagramBoth">Ambos</option>
+              </select></div>
+            </div>
+          </div>
+          <div id="preview-mount" class="preview-stage" aria-live="polite"></div>
+          <div id="validation" class="validation" aria-live="polite"></div>
+        </div>
+
+        <div class="panel export-panel">
+          <div class="section-heading"><h2 data-i18n="exportHeading">Exportar composição</h2></div>
+          <p class="section-note" data-i18n="exportHelp">Exporte a caixa pronta para outra página ou salve uma imagem. JSON preserva a edição completa.</p>
+          <div class="export-buttons">
+            <button type="button" class="button primary png-action" id="export-png" data-i18n="exportPng" data-i18n-title="pngHint">Baixar PNG</button>
+            <button type="button" class="button subtle" id="export-html" data-i18n="exportHtml" data-i18n-title="htmlHint">Baixar HTML</button>
+            <button type="button" class="button subtle" id="export-wikitext" data-i18n="exportWiki" data-i18n-title="wikiHint">Baixar wikitext</button>
+            <button type="button" class="button subtle" id="copy-html" data-i18n="copyHtml" data-i18n-title="copyHint">Copiar HTML</button>
+          </div>
+          <p class="disclaimer" data-i18n="wikiDisclaimer">A Wikipédia não permite colar HTML/CSS arbitrário em artigos. O wikitext é um ponto de partida editável, sujeito às regras locais.</p>
+        </div>
+      </section>
+    </div>
+  </main>
+  <footer class="site-footer"><span data-i18n="footerFiction">Projeto independente para ficção e simulação; não afiliado à Wikipédia.</span><span>Powered by Patheon Team</span></footer>
+  <input id="json-input" type="file" accept="application/json,.json" hidden>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

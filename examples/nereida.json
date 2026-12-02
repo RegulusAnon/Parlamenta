@@ -1,0 +1,111 @@
+{
+  "schemaVersion": 1,
+  "language": "pt",
+  "title": "Conselho da República de Nereida",
+  "subtitle": "IV Mandato · 2041 — universo fictício",
+  "capacity": 200,
+  "view": "hierarchy",
+  "diagram": "both",
+  "entities": [
+    {
+      "id": "g",
+      "name": "Governo da Alvorada",
+      "short": "GA",
+      "color": "#305f95",
+      "seats": 0,
+      "kind": "bloc",
+      "parentId": null,
+      "side": "government"
+    },
+    {
+      "id": "c",
+      "name": "Coalizão Mar Azul",
+      "short": "CMA",
+      "color": "#4e8bc5",
+      "seats": 0,
+      "kind": "coalition",
+      "parentId": "g",
+      "side": "inherit"
+    },
+    {
+      "id": "f",
+      "name": "Federação Portuária",
+      "short": "FP",
+      "color": "#529ec7",
+      "seats": 0,
+      "kind": "federation",
+      "parentId": "c",
+      "side": "inherit"
+    },
+    {
+      "id": "p1",
+      "name": "Partido do Farol",
+      "short": "PF",
+      "color": "#2968aa",
+      "seats": 42,
+      "kind": "party",
+      "parentId": "f",
+      "side": "inherit"
+    },
+    {
+      "id": "p2",
+      "name": "Liga Mercantil",
+      "short": "LM",
+      "color": "#41acbb",
+      "seats": 28,
+      "kind": "party",
+      "parentId": "f",
+      "side": "inherit"
+    },
+    {
+      "id": "p3",
+      "name": "Verdes do Arquipélago",
+      "short": "VA",
+      "color": "#3f9c69",
+      "seats": 24,
+      "kind": "party",
+      "parentId": "c",
+      "side": "inherit"
+    },
+    {
+      "id": "o",
+      "name": "Aliança Parlamentar",
+      "short": "AP",
+      "color": "#b25569",
+      "seats": 0,
+      "kind": "bloc",
+      "parentId": null,
+      "side": "opposition"
+    },
+    {
+      "id": "p4",
+      "name": "Renovação Cívica",
+      "short": "RC",
+      "color": "#ae3e56",
+      "seats": 39,
+      "kind": "party",
+      "parentId": "o",
+      "side": "inherit"
+    },
+    {
+      "id": "p5",
+      "name": "União da Serra",
+      "short": "US",
+      "color": "#d0776c",
+      "seats": 31,
+      "kind": "party",
+      "parentId": "o",
+      "side": "inherit"
+    },
+    {
+      "id": "p6",
+      "name": "Independentes do Estreito",
+      "short": "IE",
+      "color": "#979ca6",
+      "seats": 16,
+      "kind": "independentType",
+      "parentId": null,
+      "side": "independents"
+    }
+  ]
+}
