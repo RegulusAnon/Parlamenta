@@ -1,0 +1,150 @@
+{
+  "schemaVersion": 1,
+  "title": "Congresso da Confederação de Lyria",
+  "subtitle": "Legislatura fictícia · 2042",
+  "capacity": 594,
+  "view": "parties",
+  "diagram": "hemicycle",
+  "boxWidth": 32,
+  "headerColor": "#a2a9b1",
+  "barWidth": 100,
+  "miniBars": false,
+  "hemiRows": 13,
+  "hemiDotSize": 0,
+  "hemiShowTotal": true,
+  "hemiShowBreakdown": true,
+  "hemiShowLegend": true,
+  "hemiSort": "input",
+  "entities": [
+    {
+      "id": "sen",
+      "name": "Senado de Lyria",
+      "short": "SL",
+      "color": "#a2a9b1",
+      "seats": 0,
+      "kind": "bloc",
+      "parentId": null,
+      "side": "independents"
+    },
+    {
+      "id": "dep",
+      "name": "Câmara Federal de Lyria",
+      "short": "CF",
+      "color": "#a2a9b1",
+      "seats": 0,
+      "kind": "bloc",
+      "parentId": null,
+      "side": "independents"
+    },
+    {
+      "id": "a",
+      "name": "Aliança do Norte",
+      "short": "AN",
+      "color": "#e4bc00",
+      "seats": 25,
+      "kind": "party",
+      "parentId": "sen",
+      "side": "inherit"
+    },
+    {
+      "id": "b",
+      "name": "Pacto Republicano",
+      "short": "PR",
+      "color": "#e95454",
+      "seats": 21,
+      "kind": "party",
+      "parentId": "sen",
+      "side": "inherit"
+    },
+    {
+      "id": "c",
+      "name": "Partido da Floresta",
+      "short": "PF",
+      "color": "#359463",
+      "seats": 18,
+      "kind": "party",
+      "parentId": "sen",
+      "side": "inherit"
+    },
+    {
+      "id": "d",
+      "name": "Movimento Azul",
+      "short": "MA",
+      "color": "#1b70b3",
+      "seats": 17,
+      "kind": "party",
+      "parentId": "sen",
+      "side": "inherit"
+    },
+    {
+      "id": "e",
+      "name": "União Popular",
+      "short": "UP",
+      "color": "#0c6eb5",
+      "seats": 120,
+      "kind": "party",
+      "parentId": "dep",
+      "side": "inherit"
+    },
+    {
+      "id": "f",
+      "name": "Liga Vermelha",
+      "short": "LV",
+      "color": "#dc1839",
+      "seats": 95,
+      "kind": "party",
+      "parentId": "dep",
+      "side": "inherit"
+    },
+    {
+      "id": "g",
+      "name": "Confederação Solar",
+      "short": "CS",
+      "color": "#ffbc00",
+      "seats": 85,
+      "kind": "party",
+      "parentId": "dep",
+      "side": "inherit"
+    },
+    {
+      "id": "h",
+      "name": "Aliança Verde",
+      "short": "AV",
+      "color": "#369e55",
+      "seats": 74,
+      "kind": "party",
+      "parentId": "dep",
+      "side": "inherit"
+    },
+    {
+      "id": "i",
+      "name": "Horizonte Turquesa",
+      "short": "HT",
+      "color": "#08b8c4",
+      "seats": 65,
+      "kind": "party",
+      "parentId": "dep",
+      "side": "inherit"
+    },
+    {
+      "id": "j",
+      "name": "Frente Democrática",
+      "short": "FD",
+      "color": "#24558f",
+      "seats": 44,
+      "kind": "party",
+      "parentId": "dep",
+      "side": "inherit"
+    },
+    {
+      "id": "k",
+      "name": "Movimento Cívico",
+      "short": "MC",
+      "color": "#d45b98",
+      "seats": 30,
+      "kind": "party",
+      "parentId": "dep",
+      "side": "inherit"
+    }
+  ]
+}

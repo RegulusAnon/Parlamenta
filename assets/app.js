@@ -74,7 +74,7 @@ function renderPreview(){
  $('preview-mount').innerHTML=C.previewHTML(data,model,lang);
  const messages=[];
  if(model.capacityInvalid)messages.push(`<span>${text(t('invalidCapacity',{capacity:C.fmt(data.capacity,lang),allocated:C.fmt(model.allocated,lang)}))}</span>`);
- if(model.total>900&&data.diagram!=='bar')messages.push(`<span>${text(t('tooManyForHemicycle'))}</span>`);
+ if(model.total>C.MAX_HEMICYCLE_SEATS&&data.diagram!=='bar')messages.push(`<span>${text(t('tooManyForHemicycle'))}</span>`);
  if(!messages.length)messages.push(`<span class="ok">${text(t('allocated'))}: ${C.fmt(model.allocated,lang)} · ${text(t('total'))}: ${C.fmt(model.total,lang)}${model.vacant?' · '+text(t('vacant'))+': '+C.fmt(model.vacant,lang):''}</span>`);
  $('validation').innerHTML=messages.join('');
  $('entity-count').textContent=C.fmt(data.entities.length,lang);
@@ -85,6 +85,13 @@ function bindAppearance(){
  $('header-color').value=C.safeColor(data.headerColor||'#a2a9b1');
  $('header-hex').value=C.safeColor(data.headerColor||'#a2a9b1');
  $('mini-bars').checked=data.miniBars!==false;
+ $('hemi-rows').value=data.hemiRows??0;
+ $('hemi-dot-size').value=data.hemiDotSize??0;
+ $('hemi-sort').value=data.hemiSort||'input';
+ $('hemi-show-total').checked=data.hemiShowTotal!==false;
+ $('hemi-show-breakdown').checked=data.hemiShowBreakdown!==false;
+ $('hemi-show-legend').checked=data.hemiShowLegend!==false;
+ $('hemicycle-settings').hidden=data.diagram==='bar';
 }
 function renderAll(){staticTranslation();bindGeneral();bindAppearance();renderEditor();renderPreview();}
 function changed(rebuild=false){persist();if(rebuild)renderEditor();renderPreview();}
@@ -167,7 +174,7 @@ for(const [dom,key] of [['legislature-title','title'],['subtitle','subtitle']]){
 }
 $('capacity').addEventListener('input',e=>{data.capacity=e.target.value===''?null:C.intSeats(e.target.value);changed();});
 $('view').addEventListener('change',e=>{data.view=e.target.value;changed();});
-$('diagram').addEventListener('change',e=>{data.diagram=e.target.value;changed();});
+$('diagram').addEventListener('change',e=>{data.diagram=e.target.value;$('hemicycle-settings').hidden=data.diagram==='bar';changed();});
 for(const [id,prop,min,max] of [['box-width','boxWidth',18,60],['bar-width','barWidth',40,300]]){
  $(id).addEventListener('input',e=>{const n=Number(e.target.value);if(!Number.isFinite(n)||n<min||n>max)return;data[prop]=n;changed();});
  $(id).addEventListener('change',()=>{bindAppearance();changed();});
@@ -177,6 +184,15 @@ for(const id of ['header-color','header-hex']){
  $(id).addEventListener('change',()=>{bindAppearance();changed();});
 }
 $('mini-bars').addEventListener('change',e=>{data.miniBars=e.target.checked;changed();});
+for(const [control,property,max] of [['hemi-rows','hemiRows',30],['hemi-dot-size','hemiDotSize',7]]){
+ $(control).addEventListener('input',e=>{const value=Number(e.target.value);if(!Number.isFinite(value)||value<0||value>max)return;data[property]=control==='hemi-rows'?Math.trunc(value):value;changed();});
+ $(control).addEventListener('change',()=>{bindAppearance();changed();});
+}
+$('hemi-sort').addEventListener('change',e=>{data.hemiSort=e.target.value==='size'?'size':'input';changed();});
+for(const [id,prop] of [['hemi-show-total','hemiShowTotal'],['hemi-show-breakdown','hemiShowBreakdown'],['hemi-show-legend','hemiShowLegend']]){
+ $(id).addEventListener('change',e=>{data[prop]=e.target.checked;changed();});
+}
+$('sample-594').addEventListener('click',()=>{if(!confirm(t('load594Confirm')))return;data=C.sample594Data();collapsed.clear();persist();renderAll();});
 $('restore-theme').addEventListener('click',()=>{data.headerColor='#a2a9b1';data.boxWidth=22;data.barWidth=100;data.miniBars=true;bindAppearance();changed();});
 $('reset-demo').addEventListener('click',()=>{
  if(!confirm(t('resetConfirm')))return;
@@ -195,6 +211,7 @@ $('json-input').addEventListener('change',async e=>{
 });
 async function handleExport(task,success){try{await task();notify(t(success));}catch(err){notify(t('exportFailed',{message:err.message}));}}
 $('export-png').addEventListener('click',()=>handleExport(()=>E.exportPNG(data,C.compute(data),lang),'pngSuccess'));
+$('export-hemi-png').addEventListener('click',()=>handleExport(()=>E.exportHemicyclePNG(data,C.compute(data),lang),'pngSuccess'));
 $('export-html').addEventListener('click',()=>handleExport(()=>E.exportHTML(data,C.compute(data),lang),'htmlSuccess'));
 $('export-wikitext').addEventListener('click',()=>handleExport(()=>E.exportWiki(data,C.compute(data),lang),'wikiSuccess'));
 $('copy-html').addEventListener('click',()=>handleExport(()=>E.copyHTML(data,C.compute(data),lang),'copySuccess'));

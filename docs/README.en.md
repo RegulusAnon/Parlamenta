@@ -6,6 +6,14 @@
 
 **A self-contained, multilingual, static editor** for fictional parliament, senate, assembly and council compositions, with styling inspired by Wikipedia infoboxes. Independent project; not affiliated with Wikipedia or the Wikimedia Foundation.
 
+## New in v3: one dot per parliamentary seat
+
+The hemicycle now draws **exactly one colored circle per seat**, with a total in the center, an optional structure summary with root-group subtotals, and a seat legend. Select **Diagram → Hemicycle** (or **Both**), then adjust rows (0 = automatic), dot radius, grouping order, total, summary and legend in **Hemicycle projection**. All changes appear live.
+
+Select **594-seat example** to load the fictional Congress of Lyria: **81 seats in the Senate** plus **513 seats in the Federal Chamber**, totaling **594 individual dots**. Use **Download PNG** for the entire infobox, or **Hemicycle-only PNG** for just the chart, both generated offline at **3×**. An independent sample is available at `examples/lyria-594.json`.
+
+The chart is generated locally as SVG without external dependencies and supports **up to 20,000 individual seats**. Above that threshold, the proportional bar is shown to avoid memory or performance issues. Increase box width for large chambers. All settings are saved in JSON and the browser.
+
 ## Run locally
 
 1. Download/clone this repository.
@@ -13,6 +21,23 @@
 3. Edit parties, groups, seats, colors, names, acronyms and alignments. The preview updates immediately.
 
 **No server, Node, npm, Python, installation, or network connection is required.** Choose any of five languages: Portuguese, English, Russian, French, and Spanish.
+
+## Deploy to GitHub Pages
+
+1. Create a GitHub repository, e.g. `parlamenta-fictional-wikibox`.
+2. Upload the **unzipped project files** with `index.html` and `assets/` in the repository root (GitHub: **Add file → Upload files**), or use Git:
+   ```bash
+   git clone https://github.com/YOUR_USERNAME/parlamenta-fictional-wikibox.git
+   cd parlamenta-fictional-wikibox
+   # Copy the project files into this folder if needed
+   git add .
+   git commit -m "Add fictional parliament editor"
+   git push -u origin main
+   ```
+3. Open your repository's **Settings → Pages**.
+4. Under **Build and deployment → Source**, choose **Deploy from a branch**.
+5. Select **main** and **/(root)** and press **Save**.
+6. Your site will appear at `https://YOUR_USERNAME.github.io/parlamenta-fictional-wikibox/` once deployment completes.
 
 No backend, Actions workflow, tokens, or external APIs are needed. `.nojekyll` is included.
 
@@ -22,7 +47,7 @@ No backend, Actions workflow, tokens, or external APIs are needed. `.nojekyll` i
 - Name, acronym, HEX/color picker, own seats, political alignment and parent group; add/remove/reorder/collapse items.
 - Government, opposition, independents, other, and inherited alignment.
 - Live display modes: full hierarchy, parties, top-level groups and alignment totals.
-- Proportional seat bar, hemicycle with individual seats (up to 900), or both; proportional bar works at all sizes.
+- Proportional seat bar, hemicycle with individual seats (up to 20,000), or both; proportional bar works at all sizes.
 - Accurate aggregation: a parent with children displays their sum rather than double-counting its original seats; a leaf group can have its own seats. Optional official total displays vacancies.
 - Local autosave, JSON upload/download, standalone HTML/CSS, Canvas PNG (subject to browser limits), MediaWiki `wikitable` source and HTML clipboard copy.
 - Mobile-friendly design, five fully translated UI languages, MIT license.

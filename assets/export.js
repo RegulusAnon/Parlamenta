@@ -13,7 +13,19 @@ const PREVIEW_CSS=`
 .wb-section-label{text-align:center;font-size:.92em;font-weight:700;margin-bottom:6px}
 .wb-bar{height:20px;display:flex;width:100%;border:1px solid #aaa;background:#ccc;overflow:hidden}
 .wb-segment{min-width:0;height:100%;flex-shrink:0}
-.wb-hemicycle{display:block;margin:9px auto 0;width:100%;height:auto}
+.wb-hemicycle{display:block;margin:5px auto 0;width:100%;height:auto;max-width:620px}
+.wb-center-count{font:bold 37px/1 Arial,Helvetica,sans-serif;fill:#202122}
+.wb-center-label{font:15px/1 Arial,Helvetica,sans-serif;fill:#54595d}
+.wb-structure{margin:4px 0 7px;color:#202122;line-height:1.4}
+.wb-structure-title{text-align:center;font-weight:bold;background:#eaecf0;padding:2px 0;margin-bottom:6px}
+.wb-structure-main{text-align:left;margin:2px 0}
+.wb-structure-parts{margin-inline-start:13px;font-size:.94em}
+.wb-seat-legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 7px;padding:4px 2px 2px;border-top:1px solid #c8ccd1;margin-top:5px}
+.wb-seat-key{display:flex;align-items:baseline;gap:4px;font-size:.78em;min-width:0}
+.wb-seat-key-dot{display:inline-block;flex:0 0 8px;width:8px;height:8px;border-radius:50%;border:1px solid #0002}
+.wb-seat-key span:nth-child(2){flex:1;min-width:0;overflow-wrap:anywhere}
+.wb-seat-key b{font-variant-numeric:tabular-nums;font-weight:700}
+.wb-key-more{font-size:.75em;color:#54595d}
 .wb-no-data{text-align:center;color:#54595d;margin:6px 0;font-size:.85em}
 .wb-table{border-spacing:0;width:100%;border-collapse:collapse;font:inherit;table-layout:fixed}
 .wb-table th,.wb-table td{padding:4px 4px;border-bottom:1px solid #a2a9b1;vertical-align:middle;overflow-wrap:anywhere}
@@ -78,13 +90,15 @@ const rgb='#202122';
    into canvas through a self-contained SVG foreignObject (no network, no library).
    The legacy Canvas renderer below remains an automatic fallback for browsers
    that do not support SVG foreignObject as an image source. */
-async function exactPNG(data,model,lang){
+async function exactPNG(data,model,lang,crop='box'){
  const shell=document.createElement('div');
  shell.style.cssText='position:fixed;top:0;left:-10000px;width:max-content;font-size:14px;visibility:hidden;pointer-events:none';
  shell.innerHTML=C.previewHTML(data,model,lang);document.body.appendChild(shell);
  let node=shell.querySelector('.wikibox');
  try{
-  const rect=node.getBoundingClientRect(),w=Math.ceil(rect.width),h=Math.ceil(rect.height);
+  const part=crop==='chart'?shell.querySelector('.wb-chart'):node;
+  const rect=part.getBoundingClientRect(),whole=node.getBoundingClientRect();
+  const w=Math.ceil(rect.width),h=Math.ceil(rect.height),offsetY=crop==='chart'?rect.top-whole.top:0;
   if(w<80||h<30||h>10000)throw Error('Document exceeds PNG raster size');
   const dpi=3; // 3x scale: sharp text/lines on high DPI displays
   const canvas=document.createElement('canvas');canvas.width=w*dpi;canvas.height=h*dpi;
@@ -92,7 +106,7 @@ async function exactPNG(data,model,lang){
   let clone=node.cloneNode(true);clone.setAttribute('xmlns','http://www.w3.org/1999/xhtml');
   // All CSS is embedded in SVG, so GitHub Pages and file:// work equally well.
   const css=PREVIEW_CSS.replace(/<\/style/gi,'<\\/style');
-  const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'"><foreignObject x="0" y="0" width="'+w+'" height="'+h+'"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;line-height:1.5;width:'+w+'px"><style>'+css+'</style>'+clone.outerHTML+'</div></foreignObject></svg>';
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'"><foreignObject x="0" y="0" width="'+w+'" height="'+h+'"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;line-height:1.5;width:'+w+'px;height:'+h+'px;overflow:hidden"><style>'+css+'</style><div style="transform:translateY(-'+offsetY+'px)">'+clone.outerHTML+'</div></div></foreignObject></svg>';
   const url='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
   try{
    const img=new Image();await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(Error('SVG image rendering unavailable'));img.src=url;});
@@ -102,6 +116,68 @@ async function exactPNG(data,model,lang){
   if(result.size<1000)throw Error('PNG render unexpectedly empty');
   return result;
  }finally{shell.remove();}
+}
+// Cross-browser offline fallback for chart-only export (notably Safari / SVG foreignObject restrictions).
+async function fallbackHemicyclePNG(data,model,lang){
+ const segs=C.getSegments(data,model,lang),ordered=data.hemiSort==='size'?[...segs].sort((a,b)=>b.seats-a.seats):segs;
+ const roots=model.roots.filter(r=>(model.totals.get(r.id)||0)>0).slice(0,5);
+ const summary=data.hemiShowBreakdown!==false,legend=data.hemiShowLegend!==false;
+ const legendRows=legend?Math.ceil(Math.min(18,segs.length)/2):0;
+ const W=780,top=48+(summary?50+roots.length*20:0),chartHeight=390;
+ const H=top+chartHeight+(legend?38+legendRows*25:0)+24;
+ const canvas=document.createElement('canvas');canvas.width=W*3;canvas.height=H*3;
+ const ctx=canvas.getContext('2d');if(!ctx)throw Error('Canvas unavailable');ctx.scale(3,3);
+ ctx.fillStyle='#f8f9fa';ctx.fillRect(0,0,W,H);
+ ctx.strokeStyle='#a2a9b1';ctx.lineWidth=1;ctx.strokeRect(.5,.5,W-1,H-1);
+ function label(text,x,y,size=17,bold=false,align='left',color='#202122'){
+  ctx.fillStyle=color;ctx.font=(bold?'bold ':'')+size+'px Arial,Helvetica,sans-serif';ctx.textAlign=align;
+  ctx.textBaseline='middle';ctx.fillText(String(text),x,y);
+ }
+ label(t(lang,'actual'),W/2,25,21,true,'center');
+ if(summary){
+  ctx.fillStyle='#eaecf0';ctx.fillRect(17,46,W-34,27);
+  label(t(lang,'fileStructure'),W/2,59,16,true,'center');
+  label(C.fmt(model.total,lang)+' '+t(lang,'members')+':',19,89,18);
+  roots.forEach((root,i)=>label(C.fmt(model.totals.get(root.id),lang)+' '+root.name,33,110+i*20,13));
+ }
+ const svg=C.hemicycleSVG(segs,model.total,lang,data);
+ const doc=new DOMParser().parseFromString(svg,'image/svg+xml');
+ const xOffset=(W-720)/2, yOffset=top;
+ const scale=1.2;
+ ctx.save();ctx.translate(xOffset,yOffset);ctx.scale(scale,scale);
+ for(const group of doc.querySelectorAll('g[fill]')){
+  ctx.fillStyle=group.getAttribute('fill');
+  for(const circle of group.querySelectorAll('circle')){
+   const x=Number(circle.getAttribute('cx')),y=Number(circle.getAttribute('cy')),r=Number(circle.getAttribute('r'));
+   ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
+  }
+ }
+ if(data.hemiShowTotal!==false){
+  label(C.fmt(model.total,lang),300,258,37,true,'center');
+  label(t(lang,'seats'),300,280,15,false,'center','#54595d');
+ }
+ ctx.restore();
+ if(legend){
+  let y=top+chartHeight;
+  ctx.strokeStyle='#a2a9b1';ctx.beginPath();ctx.moveTo(18,y);ctx.lineTo(W-18,y);ctx.stroke();y+=18;
+  ordered.slice(0,18).forEach((seg,i)=>{
+   const col=i%2,row=Math.floor(i/2),x=24+col*377,yy=y+row*25;
+   ctx.fillStyle=seg.color;ctx.beginPath();ctx.arc(x+6,yy,6,0,Math.PI*2);ctx.fill();
+   label(seg.short||seg.name,x+20,yy,14);
+   label(C.fmt(seg.seats,lang),x+355,yy,14,true,'right');
+  });
+ }
+ const blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error('PNG encoder unavailable')),'image/png'));
+ return blob;
+}
+async function exportHemicyclePNG(data,model,lang){
+ if(!model.total)throw Error(t(lang,'noData'));
+ if(model.total>C.MAX_HEMICYCLE_SEATS)throw Error(t(lang,'tooManyForHemicycle'));
+ const graphData={...data,diagram:'hemicycle'};
+ let blob;
+ try{blob=await exactPNG(graphData,model,lang,'chart');}
+ catch(error){console.warn('Using native Canvas hemicycle fallback:',error);blob=await fallbackHemicyclePNG(graphData,model,lang);}
+ downloadBlob(slug(data)+'-hemicycle.png',blob);
 }
 async function exportPNG(data,model,lang){
  try{const png=await exactPNG(data,model,lang);downloadBlob(slug(data)+'.png',png);return;}
@@ -120,9 +196,9 @@ async function legacyPNG(data,model,lang){
  const titleLines=(ctx.font='bold 23px Georgia',wrap(ctx,data.title,625));
  ctx.font='13px Arial';const subtitleLines=data.subtitle?wrap(ctx,data.subtitle,620):[];
  const headerH=50+titleLines.length*29+subtitleLines.length*19+18;
- const hasHemi=(data.diagram==='hemicycle'||data.diagram==='both')&&model.total>0&&model.total<=900;
- const hasBar=data.diagram!=='hemicycle'||model.total>900;
- const diagramH=32+(hasBar?40:0)+(hasHemi?245:0)+(model.total>900&&data.diagram!=='bar'?32:0);
+ const hasHemi=(data.diagram==='hemicycle'||data.diagram==='both')&&model.total>0&&model.total<=C.MAX_HEMICYCLE_SEATS;
+ const hasBar=data.diagram!=='hemicycle'||model.total>C.MAX_HEMICYCLE_SEATS;
+ const diagramH=32+(hasBar?40:0)+(hasHemi?245:0)+(model.total>C.MAX_HEMICYCLE_SEATS&&data.diagram!=='bar'?32:0);
  const chartY=headerH,tableY=chartY+diagramH;
  const tableHeadH=39,footRows=model.vacant?3:2,tableFootH=footRows*35;
  const dataH=rowH.reduce((a,b)=>a+b,0)+(model.vacant?34:0)||35;
@@ -146,14 +222,15 @@ async function legacyPNG(data,model,lang){
   ctx.strokeStyle='#a2a9b1';ctx.strokeRect(margin+.5,y+.5,tableW-1,28);y+=40;
  }
  if(hasHemi){
-  const svg=C.hemicycleSVG(segs,model.total,lang);
+  const svg=C.hemicycleSVG(segs,model.total,lang,data);
   const doc=new DOMParser().parseFromString(svg,'image/svg+xml');
   const dots=doc.querySelectorAll('circle');
   const xbase=(W-560)/2, ybase=y-15;
   for(const dot of dots){ctx.fillStyle=dot.getAttribute('fill')||'#777';ctx.beginPath();ctx.arc(xbase+Number(dot.getAttribute('cx')),ybase+Number(dot.getAttribute('cy'))*.78,Math.max(1.6,Number(dot.getAttribute('r'))),0,Math.PI*2);ctx.fill();}
+  if(data.hemiShowTotal!==false){txt(C.fmt(model.total,lang),W/2,ybase+248*.78,'bold 27px Arial',rgb,'center');txt(t(lang,'seats'),W/2,ybase+270*.78,'12px Arial','#54595d','center');}
   y+=245;
  }
- if(model.total>900&&data.diagram!=='bar')txt(t(lang,'tooManyForHemicycle'),W/2,y+11,'11px Arial','#54595d','center');
+ if(model.total>C.MAX_HEMICYCLE_SEATS&&data.diagram!=='bar')txt(t(lang,'tooManyForHemicycle'),W/2,y+11,'11px Arial','#54595d','center');
  line(0,tableY,W,tableY,'#a2a9b1');rect(0,tableY,W,tableHeadH,'#eaecf0');
  txt(t(lang,'name'),margin+12,tableY+20,'bold 13px Arial');txt(t(lang,'seats'),W-139,tableY+20,'bold 13px Arial',rgb,'right');txt(t(lang,'percent'),W-margin-12,tableY+20,'bold 13px Arial',rgb,'right');
  line(0,tableY+tableHeadH,W,tableY+tableHeadH,'#a2a9b1');
@@ -176,5 +253,5 @@ async function legacyPNG(data,model,lang){
  const blob=await new Promise((resolve,reject)=>canvas.toBlob(result=>result?resolve(result):reject(Error('Canvas PNG encoding failed')),'image/png'));
  downloadBlob(slug(data)+'.png',blob);
 }
-window.WikiExport=Object.freeze({PREVIEW_CSS,portableHTML,wikitext,downloadText,downloadJSON,exportHTML,exportWiki,copyHTML,exportPNG});
+window.WikiExport=Object.freeze({PREVIEW_CSS,portableHTML,wikitext,downloadText,downloadJSON,exportHTML,exportWiki,copyHTML,exportPNG,exportHemicyclePNG});
 })();

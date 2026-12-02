@@ -10,3 +10,12 @@
 .png-action{font-weight:800;box-shadow:0 1px 2px #00000014}
 .preview-stage .wikibox{flex:0 0 auto}
 @media(max-width:430px){.appearance-grid{grid-template-columns:1fr}}
+
+/* Detailed, individually projected hemicycle controls */
+.intro-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.hemicycle-settings{margin:15px 0;padding:12px;border:1px solid #a2a9b1;background:#f8f9fa}
+.hemicycle-settings[hidden]{display:none}
+.hemicycle-settings h3{font-size:14px;margin:0 0 6px;font-weight:700}
+.hemicycle-settings .section-note{margin:0 0 10px}
+.hemicycle-settings .checkbox-row{margin:9px 0}
+@media(max-width:750px){.intro-actions{width:100%;justify-content:flex-start}}

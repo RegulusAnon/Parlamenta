@@ -43,7 +43,7 @@
         <h1 data-i18n="appHeading">Criador de wikiboxes parlamentares</h1>
         <p data-i18n="appIntro">Monte parlamentos imaginários com partidos, federações e coalizões aninhadas. Tudo funciona no seu navegador.</p>
       </div>
-      <button type="button" id="reset-demo" class="button subtle" data-i18n="restoreExample" data-i18n-title="restoreHint">Restaurar exemplo</button>
+      <div class="intro-actions"><button type="button" id="sample-594" class="button subtle" data-i18n="load594" data-i18n-title="load594Hint">Exemplo: 594 assentos</button><button type="button" id="reset-demo" class="button subtle" data-i18n="restoreExample" data-i18n-title="restoreHint">Restaurar exemplo</button></div>
     </div>
 
     <div class="layout">
@@ -61,6 +61,18 @@
           </div>
           <div class="field"><label for="header-hex" data-i18n="headerColor">Cor do cabeçalho</label><div class="color-line"><input type="color" id="header-color" value="#a2a9b1"><input id="header-hex" type="text" maxlength="7" value="#a2a9b1" pattern="#[0-9a-fA-F]{6}" aria-label="HEX"></div></div>
           <label class="checkbox-row" for="mini-bars"><input id="mini-bars" type="checkbox" checked><span data-i18n="miniBars">Mostrar barras individuais na tabela</span></label>
+          <div id="hemicycle-settings" class="hemicycle-settings" hidden>
+            <h3 data-i18n="hemiSettings">Projeção do hemiciclo</h3>
+            <p class="section-note" data-i18n="hemiSettingsHint">Cada ponto corresponde exatamente a um assento.</p>
+            <div class="appearance-grid">
+              <div class="field"><label for="hemi-rows" data-i18n="hemiRows">Fileiras (0 = automático)</label><input id="hemi-rows" type="number" min="0" max="30" step="1" value="0"></div>
+              <div class="field"><label for="hemi-dot-size" data-i18n="hemiDotSize">Raio dos pontos (0 = automático)</label><input id="hemi-dot-size" type="number" min="0" max="7" step="0.5" value="0"></div>
+            </div>
+            <div class="field"><label for="hemi-sort" data-i18n="hemiSort">Ordem das cores</label><select id="hemi-sort"><option value="input" data-i18n="hemiSortInput">Ordem dos partidos</option><option value="size" data-i18n="hemiSortSize">Mais assentos primeiro</option></select></div>
+            <label class="checkbox-row"><input id="hemi-show-total" type="checkbox" checked><span data-i18n="hemiShowTotal">Mostrar total no centro</span></label>
+            <label class="checkbox-row"><input id="hemi-show-breakdown" type="checkbox" checked><span data-i18n="hemiShowBreakdown">Mostrar total e estrutura acima</span></label>
+            <label class="checkbox-row"><input id="hemi-show-legend" type="checkbox" checked><span data-i18n="hemiShowLegend">Mostrar legenda com cadeiras por cor</span></label>
+          </div>
           <button type="button" id="restore-theme" class="button subtle small" data-i18n="restoreTheme">Restaurar cores clássicas</button>
           <p class="field-note" data-i18n="capacityNote">Se informado, o total oficial mostra cadeiras vagas. Um valor menor que a soma gera aviso.</p>
         </section>
@@ -89,7 +101,7 @@
               </select></div>
               <div class="tiny-field"><label for="diagram" data-i18n="diagram">Diagrama</label><select id="diagram">
                 <option value="bar" data-i18n="diagramBar">Barra proporcional</option>
-                <option value="hemicycle" data-i18n="diagramHemicycle">Semicírculo</option>
+                <option value="hemicycle" data-i18n="diagramHemicycle">Hemiciclo por assento</option>
                 <option value="both" data-i18n="diagramBoth">Ambos</option>
               </select></div>
             </div>
@@ -103,6 +115,7 @@
           <p class="section-note" data-i18n="exportHelp">Exporte a caixa pronta para outra página ou salve uma imagem. JSON preserva a edição completa.</p>
           <div class="export-buttons">
             <button type="button" class="button primary png-action" id="export-png" data-i18n="exportPng" data-i18n-title="pngHint">Baixar PNG</button>
+            <button type="button" class="button subtle" id="export-hemi-png" data-i18n="exportHemiPng" data-i18n-title="exportHemiPngHint">PNG só do hemiciclo</button>
             <button type="button" class="button subtle" id="export-html" data-i18n="exportHtml" data-i18n-title="htmlHint">Baixar HTML</button>
             <button type="button" class="button subtle" id="export-wikitext" data-i18n="exportWiki" data-i18n-title="wikiHint">Baixar wikitext</button>
             <button type="button" class="button subtle" id="copy-html" data-i18n="copyHtml" data-i18n-title="copyHint">Copiar HTML</button>
