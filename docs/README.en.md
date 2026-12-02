@@ -22,25 +22,6 @@ The chart is generated locally as SVG without external dependencies and supports
 
 **No server, Node, npm, Python, installation, or network connection is required.** Choose any of five languages: Portuguese, English, Russian, French, and Spanish.
 
-## Deploy to GitHub Pages
-
-1. Create a GitHub repository, e.g. `parlamenta-fictional-wikibox`.
-2. Upload the **unzipped project files** with `index.html` and `assets/` in the repository root (GitHub: **Add file → Upload files**), or use Git:
-   ```bash
-   git clone https://github.com/YOUR_USERNAME/parlamenta-fictional-wikibox.git
-   cd parlamenta-fictional-wikibox
-   # Copy the project files into this folder if needed
-   git add .
-   git commit -m "Add fictional parliament editor"
-   git push -u origin main
-   ```
-3. Open your repository's **Settings → Pages**.
-4. Under **Build and deployment → Source**, choose **Deploy from a branch**.
-5. Select **main** and **/(root)** and press **Save**.
-6. Your site will appear at `https://YOUR_USERNAME.github.io/parlamenta-fictional-wikibox/` once deployment completes.
-
-No backend, Actions workflow, tokens, or external APIs are needed. `.nojekyll` is included.
-
 ## Features
 
 - Unlimited-in-practice editable parties, federations, coalitions, parliamentary blocs and independents, nested to multiple levels.
