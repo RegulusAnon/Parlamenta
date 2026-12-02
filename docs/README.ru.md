@@ -22,25 +22,6 @@
 
 **Не требуется сервер, Node, npm, Python, установка пакетов или интернет.** Интерфейс полностью доступен на португальском, английском, русском, французском и испанском.
 
-## Публикация на GitHub Pages
-
-1. Создайте репозиторий GitHub, например `parlamenta-fictional-wikibox`.
-2. Загрузите **распакованные файлы**: `index.html` и каталог `assets/` должны находиться в корне репозитория (на GitHub: **Add file → Upload files**). Альтернатива — Git:
-   ```bash
-   git clone https://github.com/YOUR_USERNAME/parlamenta-fictional-wikibox.git
-   cd parlamenta-fictional-wikibox
-   # При необходимости скопируйте сюда файлы проекта
-   git add .
-   git commit -m "Add fictional parliament editor"
-   git push -u origin main
-   ```
-3. Откройте **Settings → Pages**.
-4. В **Build and deployment → Source** выберите **Deploy from a branch**.
-5. Выберите ветку **main**, каталог **/(root)** и нажмите **Save**.
-6. Сайт будет доступен по адресу `https://YOUR_USERNAME.github.io/parlamenta-fictional-wikibox/` после публикации.
-
-`.nojekyll` уже включён; сервер, GitHub Actions и API не нужны.
-
 ## Возможности
 
 - Партии, федерации, коалиции, парламентские блоки и независимые; вложенные уровни без фиксированного ограничения на количество элементов.
